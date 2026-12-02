@@ -146,6 +146,7 @@ Received NR_RRCSetup
 State = NR_RRC_CONNECTED
 Generating RRCSetupComplete
 ```
+<img width="671" height="347" alt="image" src="https://github.com/user-attachments/assets/47791718-36e7-47cb-b507-c9e58a9d2000" />
 
 ### 4.6 Stop the components
 
@@ -181,6 +182,7 @@ Lab6-NTN-ue.log
 Lab6-NTN.raw
 Lab6-NTN-macnr.pcap
 ```
+<img width="667" height="374" alt="image" src="https://github.com/user-attachments/assets/a2cfae57-9377-4dc7-8797-4b9b794b0985" />
 
 ## 5. Submission Format
 
@@ -207,21 +209,22 @@ Your screenshot must include:
 - `propagation delay`
 - The first `Downlink delay` and `Doppler shift SAT->UE`
 - `Initial sync successful` and the PCI
+<img width="674" height="165" alt="image" src="https://github.com/user-attachments/assets/7a8273ac-64f0-4fc2-afcb-91c2552bfcaf" />
 
 Record the values from your log:
 
 ```text
-Satellite orbit height = ______ km
-Configured propagation delay = ______ ms
-Observed downlink delay = ______ ms
-Observed DL Doppler shift = ______ kHz
-PCI = ______
+Satellite orbit height = 600 km
+Configured propagation delay = 20 ms
+Observed downlink delay = 18.885125 ms
+Observed DL Doppler shift = 57.341459 kHz
+PCI = 0
 ```
 
 Submit the screenshot and briefly answer:
 
-1. What do `propagation delay` and the first `Downlink delay` represent? Why might their values not be exactly the same?
-2. Which line proves that the UE successfully found and synchronized with the cell?
+1. What do `propagation delay` and the first `Downlink delay` represent? Why might their values not be exactly the same? - The propagation delay represents the configured signal travel delay in the RFsimulator while, the first Downlink delay represents the calculated signal propagation time from the satellite to the UE based on the simulated LEO satellite geometry. Their values may differ because the configured propagation delay is a fixed simulation parameter, while the calculated downlink delay depends on the satellite's position and changing distance from the UE.
+2. Which line proves that the UE successfully found and synchronized with the cell? 99:[PHY] Initial Sync Successful, PCI:0
 
 Scoring: complete log screenshot, 3 points; five correct values, 5 points; two reasonable explanations, 7 points.
 
@@ -254,17 +257,22 @@ MAC-NR BCCH PDU
 Submit one screenshot for MIB and one for SIB1, then record:
 
 ```text
-MIB frame number = ______
-MIB transport channel = ______
-SIB1 frame number = ______
-SIB1 transport channel = ______
-SIB1 trackingAreaCode = ______
+MIB frame number = 1
+MIB transport channel = BCH (0)
+SIB1 frame number = 2
+SIB1 transport channel = DL-SCH (4)
+SIB1 trackingAreaCode = 00a000
 ```
+MIB:
+<img width="959" height="503" alt="image" src="https://github.com/user-attachments/assets/0b23a2e0-27b5-4676-9155-c3ea9e03f33e" />
+
+SIB1:
+<img width="959" height="503" alt="image" src="https://github.com/user-attachments/assets/510fec71-5a37-48aa-b84d-0b250068615f" />
 
 Briefly answer below the screenshots:
 
-1. Why do MIB and SIB1 appear repeatedly in the PCAP instead of only once?
-2. Even in an NTN experiment, why must the UE obtain MIB and SIB1 before continuing the access procedure?
+1. Why do MIB and SIB1 appear repeatedly in the PCAP instead of only once? - MIB tells the UE where to look while, the SIB1 tells the UE how to access the cell and so the repeated broadcasts allows the UE to acquire the information without requiring a dedicated connection to the gNB
+2. Even in an NTN experiment, why must the UE obtain MIB and SIB1 before continuing the access procedure? - Even in an NTN experiment, the UE must decode MIB and SIB1 because they provide essential information required for cell access and synchronization
 
 Scoring: two correctly expanded screenshots, 3 points; five correct fields, 2 points; two reasonable explanations, 3 points.
 
@@ -293,17 +301,18 @@ MAC-NR BCCH PDU
 → sib19-v1700
 → ntn-Config-r17
 ```
+<img width="959" height="505" alt="image" src="https://github.com/user-attachments/assets/e851a4f2-309a-464f-b6d2-3030188fda99" />
 
 Your screenshot must show the SIB19 hierarchy and the main fields under `ntn-Config-r17`. Record:
 
 ```text
-SIB19 frame number = ______
-Transport channel = ______
-ntn-UlSyncValidityDuration-r17 = ______
-cellSpecificKoffset-r17 = ______
-ta-Common-r17 = ______
-ta-CommonDrift-r17 = ______
-ephemerisInfo-r17 type = ______
+SIB19 frame number = 18
+Transport channel = DL-SCH (4)
+ntn-UlSyncValidityDuration-r17 = s5 (0)
+cellSpecificKoffset-r17 = 40
+ta-Common-r17 = 4627000
+ta-CommonDrift-r17 = -230000
+ephemerisInfo-r17 type = positionVelocity-r17 (0)
 ```
 
 Next, confirm from the UE log that the UE received SIB19 and calculated NTN compensation:
@@ -315,12 +324,13 @@ grep -n -m1 'Found SIB19' \
 grep -n -m1 'timing_advance_ntn:' \
   lab6-artifacts/Lab6-NTN-ue.log | fold -w 110
 ```
+<img width="671" height="82" alt="image" src="https://github.com/user-attachments/assets/1677ec13-32cf-4496-a357-ce9f4c75f1e5" />
 
 Submit one Wireshark screenshot and one UE log screenshot, then briefly answer:
 
-1. Compared with MIB and SIB1, what additional type of information does SIB19 provide?
-2. Why does an NTN UE need timing/drift and satellite position/velocity information?
-3. Does Wireshark's `cellSpecificKoffset-r17` correspond to `k_offset` in the UE log? What does this comparison prove?
+1. Compared with MIB and SIB1, what additional type of information does SIB19 provide? - SIB19 tells the UE how to compensate for the satellite link, the satellite ephemeris and timing/frequency compensation
+2. Why does an NTN UE need timing/drift and satellite position/velocity information? - the information is used to help track a moving satellite, and since it moves relative to the UE it causes larger propagation delay and doppler frequency shifts 
+3. Does Wireshark's `cellSpecificKoffset-r17` correspond to `k_offset` in the UE log? What does this comparison prove? - Yes. Wireshark's cellSpecificKoffset-r17 represents the cell-specific NTN scheduling offset transmitted through SIB19, while k_offset in the UE log represents the corresponding offset interpreted and applied by the UE.
 
 Scoring: SIB19 Wireshark screenshot, 2 points; UE log screenshot, 2 points; seven correct fields, 4 points; three reasonable explanations, 4 points.
 
@@ -337,10 +347,12 @@ grep -nE 'PRACH' \
 
 The UE may transmit PRACH more than once if the first access attempt is not completed. Record the `frame.slot` and `preambleIndex` of each actual transmission in the log, then identify the final transmission that matches the gNB tracer and RAR:
 
+<img width="1918" height="1006" alt="image" src="https://github.com/user-attachments/assets/1feecb9d-1468-44d6-a213-28a277ab3249" />
+
 ```text
-Number of PRACH transmissions in UE log = ______
-Successful-chain PRACH frame.slot = ______
-Successful-chain preambleIndex = ______
+Number of PRACH transmissions in UE log = 11
+Successful-chain PRACH frame.slot = 412.4
+Successful-chain preambleIndex = 38
 ```
 
 In Wireshark, clear the display filter. Press `Cmd + F` or `Ctrl + F`, select `Packet details` and `String`, and search for:
@@ -348,19 +360,20 @@ In Wireshark, clear the display filter. Press `Cmd + F` or `Ctrl + F`, select `P
 ```text
 RACH Preamble chosen
 ```
+<img width="959" height="502" alt="image" src="https://github.com/user-attachments/assets/bc1e3974-d864-4431-b453-7b2f73475b5c" />
 
 Record:
 
 ```text
-PRACH tracer frame number = ______
-RAPID = ______
-RACH Attempt Number = ______
+PRACH tracer frame number = 13064
+RAPID = 38
+RACH Attempt Number = 0
 ```
 
 Submit one UE log screenshot and one Wireshark screenshot, then briefly answer:
 
-1. Which `preambleIndex` in the UE log matches the `RAPID` in the gNB tracer? What does this comparison indicate?
-2. If the UE log contains multiple PRACH transmissions but the gNB tracer shows only one RAPID, can you conclude that the other PRACH transmissions were never sent? Why or why not?
+1. Which `preambleIndex` in the UE log matches the `RAPID` in the gNB tracer? What does this comparison indicate? - preambleIndex = 38 will match the RAPID of 38 in the gNB tracer, this indicates that the Random Access Response corresponds to the PRACH preamble transmitted by the UE.
+2. If the UE log contains multiple PRACH transmissions but the gNB tracer shows only one RAPID, can you conclude that the other PRACH transmissions were never sent? Why or why not? - No, we cannot conclude that the other PRACH transmissions were never sent. The UE log records multiple PRACH transmission attempts, while the gNB tracer may only show preambles that were successfully detected and processed
 
 Scoring: two screenshots, 4 points; six correct fields, 3 points; two reasonable explanations, 3 points.
 
@@ -374,18 +387,20 @@ MAC-NR RAR
 
 If it is not found, search for `RAPID` and select the packet decoded as `MAC-NR RAR`. Expand the RAR and record:
 
+<img width="959" height="505" alt="image" src="https://github.com/user-attachments/assets/44e71291-ec78-4ccb-a0ca-66516fe09b25" />
+
 ```text
-RAR frame number = ______
-RA-RNTI = ______
-RAPID = ______
-Timing Advance = ______
-Temporary C-RNTI = ______
+RAR frame number = 13065
+RA-RNTI = 61
+RAPID = 38
+Timing Advance = 21
+Temporary C-RNTI = 2271
 ```
 
 Submit one screenshot with the RAR fields expanded, then briefly answer:
 
-1. Does the RAR `RAPID` match the `preambleIndex` from the successful chain in Step 1? What does this indicate?
-2. What is the purpose of the `Temporary C-RNTI` assigned by the gNB in the RAR? In which later RRC message should the same RNTI appear again?
+1. Does the RAR `RAPID` match the `preambleIndex` from the successful chain in Step 1? What does this indicate? - yes they both match and are both 38, this indicates that the Random Access Response corresponds to the PRACH preamble transmitted by the UE
+2. What is the purpose of the `Temporary C-RNTI` assigned by the gNB in the RAR? In which later RRC message should the same RNTI appear again? The Temporary C-RNTI is assigned by the gNB during Random Access to temporarily identify the UE for subsequent communication and scheduling. The same RNTI should appear in the MAC-NR
 
 Scoring: RAR screenshot, 3 points; five correct fields, 4 points; two reasonable explanations, 3 points.
 
@@ -408,20 +423,21 @@ MAC-NR UL-SCH
 → UL-CCCH-Message
 → rrcSetupRequest
 ```
+<img width="959" height="505" alt="image" src="https://github.com/user-attachments/assets/003b81e6-5232-46e0-a40d-5de25ea1cac7" />
 
 Submit one screenshot with `RRCSetupRequest` expanded and record:
 
 ```text
-RRCSetupRequest frame number = ______
-Context RNTI = ______
-ue-Identity type = ______
-establishmentCause = ______
+RRCSetupRequest frame number = 9465
+Context RNTI = 14446
+ue-Identity type = randomValue (1)
+establishmentCause = mo-Signalling (3)
 ```
 
 Briefly answer below the screenshot:
 
-1. Does the `Context RNTI` match the RAR `Temporary C-RNTI` from Task 3, Step 2? What does this comparison indicate?
-2. Can the RRC connection be considered complete when only `RRCSetupRequest` has been observed? Why or why not?
+1. Does the `Context RNTI` match the RAR `Temporary C-RNTI` from Task 3, Step 2? What does this comparison indicate? - no, the Context RNTI does not match the Temporary C-RNTI observed in the RAR. This may indicate that the two messages belong to different Random Access attempts or UE contexts
+2. Can the RRC connection be considered complete when only `RRCSetupRequest` has been observed? Why or why not? - no, the UE must receive RRCSetup message from the gNB and subsequently transmit RRCSetupComplete to complete the procedure 
 
 Scoring: screenshot, 2 points; four correct fields, 1 point; two reasonable explanations, 2 points.
 
@@ -443,21 +459,22 @@ MAC-NR DL-SCH
 → rrcSetup
 → radioBearerConfig
 ```
+<img width="957" height="503" alt="image" src="https://github.com/user-attachments/assets/85c618c2-3c00-4e8d-ab70-1d320ff74aad" />
 
 Your screenshot must show `Contention Resolution`, `Context RNTI`, `rrc-TransactionIdentifier`, and `srb-ToAddModList`. Record:
 
 ```text
-RRCSetup frame number = ______
-Context RNTI = ______
-rrc-TransactionIdentifier = ______
-Contention Resolution present = Yes / No
-SRB identity = ______
+RRCSetup frame number = 9466
+Context RNTI = 14446
+rrc-TransactionIdentifier = 1
+Contention Resolution present = Yes
+SRB identity = 1
 ```
 
 Briefly answer below the screenshot:
 
-1. Is this message sent from the UE to the gNB or from the gNB to the UE? What role does it play in the four-step Random Access/RRC Setup procedure?
-2. `Contention Resolution` and `RRCSetup` appear in the same downlink message, which also contains SRB1 and `masterCellGroup`. What is the gNB completing or configuring here?
+1. Is this message sent from the UE to the gNB or from the gNB to the UE? What role does it play in the four-step Random Access/RRC Setup procedure? - it is sent from the gNB to the UE, it carriers the contention resolution information and the RRCSetup message as part of Msg4 in the 4-step Random Access procedure
+2. `Contention Resolution` and `RRCSetup` appear in the same downlink message, which also contains SRB1 and `masterCellGroup`. What is the gNB completing or configuring here? - The gNB is completing the contention-based Random Access procedure while configuring the UE's RRC connection
 
 Scoring: screenshot, 2 points; five correct fields, 1 point; two reasonable explanations, 3 points.
 
