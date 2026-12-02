@@ -527,16 +527,17 @@ lab6-artifacts/Lab6-NTN-ue.log
 Submit one UE log screenshot containing all four lines and record their line numbers:
 
 ```text
-4-Step RA procedure succeeded = line ______
-Received NR_RRCSetup = line ______
-State = NR_RRC_CONNECTED = line ______
-Generating RRCSetupComplete = line ______
+4-Step RA procedure succeeded = line 122
+Received NR_RRCSetup = line 123
+State = NR_RRC_CONNECTED = line 125
+Generating RRCSetupComplete = line 127
 ```
+<img width="671" height="200" alt="image" src="https://github.com/user-attachments/assets/cd1cb406-b794-42ab-a052-bf19fa30b13b" />
 
 Briefly answer below the screenshot:
 
-1. Why is `4-Step RA procedure succeeded` alone insufficient to prove that RRC Connection Setup is complete?
-2. What does `State = NR_RRC_CONNECTED` prove? Does it also prove that 5GC Registration and PDU Session establishment are complete?
+1. Why is `4-Step RA procedure succeeded` alone insufficient to prove that RRC Connection Setup is complete? - 4-Step RA procedure succeeded only confirms that the UE has successfully completed the Random Access procedure, allowing it to establish initial communication with the gNB
+2. What does `State = NR_RRC_CONNECTED` prove? Does it also prove that 5GC Registration and PDU Session establishment are complete? - State = NR_RRC_CONNECTED indicates that the UE has entered the RRC Connected state, meaning the radio control connection with the gNB has been established from the UE's perspective. However, this does not prove successful 5GC Registration or PDU Session Establishment, as these are separate procedures involving the 5G Core Network
 
 Scoring: screenshot, 1 point; four correct line numbers, 1 point; two reasonable explanations, 2 points.
 
