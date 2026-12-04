@@ -485,6 +485,7 @@ Enter this Wireshark display filter:
 ```wireshark
 nr-rrc.rrcSetupComplete_element
 ```
+<img width="959" height="504" alt="image" src="https://github.com/user-attachments/assets/9fa62dea-621a-4df3-923b-174fe0e2ad2c" />
 
 Select the result and expand:
 
@@ -510,7 +511,7 @@ selectedPLMN-Identity = ______
 Briefly answer below the screenshot:
 
 1. Do this packet's RNTI and transaction ID match the earlier RAR and RRCSetup? What does this prove?
-2. Which procedure is completed by `RRCSetupComplete`? Even if it carries a `dedicatedNAS-Message`, can you conclude that 5GC Registration is complete?
+2. Which procedure is completed by `RRCSetupComplete`? Even if it carries a `dedicatedNAS-Message`, can you conclude that 5GC Registration is complete? - RRCSetupComplete completes the RRC Connection Establishment procedure, confirming that the UE has received the RRCSetup message and completed the required RRC configuration. However, even if RRCSetupComplete carries a dedicatedNAS-Message, it does not mean that 5GC Registration is complete
 
 Scoring: screenshot, 2 points; four correct fields, 1 point; two reasonable explanations, 2 points.
 
@@ -561,6 +562,8 @@ Using the evidence collected in Tasks 1 to 4, draw a Message Sequence Chart betw
 
 Label every message with the evidence you recorded for it: a UE log line number or a Wireshark frame number. You may draw by hand or use Mermaid, draw.io, or another tool.
 
+<img width="449" height="324" alt="image" src="https://github.com/user-attachments/assets/08d4e8b6-7235-45f7-9d26-6882413b4930" />
+
 Scoring: correct order, 4 points; correct arrow directions and UE/gNB roles, 3 points; evidence labelled on every message, 3 points.
 
 ### Step 2: Compare against the terrestrial procedure — 10 points
@@ -585,12 +588,12 @@ Place your Lab 6 chart next to this one and complete the table below. For every 
 
 | Item | Lab 5 (terrestrial) | Lab 6 (NTN LEO) | Same or different | Your Lab 6 evidence |
 |---|---|---|---|---|
-| Message sequence and message names | | | | |
-| System information the UE must read | | | | |
-| Timing relationship between Msg2 and Msg3 | | | | |
-| Number of Msg1 transmissions | | | | |
-| Source of the timing advance | | | | |
-| Final RRC state | | | | |
+| Message sequence and message names | MIB/SIB1 to Msg1-4 to RRCSetupComplete | same procedure but with SIB19 | same | UE log line 115-127 |
+| System information the UE must read | MIB and SIB1 | MIB, SIB1 and SIB19 | different | 'Found SIB19', line 109 |
+| Timing relationship between Msg2 and Msg3 | terrestrial scheduling and timing advance | NTN scheduling offset and delay compensation | different | SIB19 cellSpecificKoffset-r17; UE k_offset |
+| Number of Msg1 transmissions | 11 | 11 | same | UE log lines 115, 343-372|
+| Source of the timing advance | RAR timing advance and subsequent network commands | RAR timing advance plus NTN-specific timing compensation | different | SIB19 timing parameters and RAR |
+| Final RRC state | RRC_CONNECTED | NR_RRC_CONNECTED | same | UE log line 125 |
 
 Scoring: six rows completed and correct, 6 points; evidence named for every row, 4 points.
 
@@ -598,7 +601,7 @@ Scoring: six rows completed and correct, 6 points; evidence named for every row,
 
 Answer briefly below your table:
 
-1. Which rows of your table are differences in the RRC/MAC procedure itself, and which are only differences in parameters, timing, or the radio channel? Justify each answer in one sentence.
+1. Which rows of your table are differences in the RRC/MAC procedure itself, and which are only differences in parameters, timing, or the radio channel? Justify each answer in one sentence. - same for message sequence and message names, as both use the same four-step Random Access and RRC connection establishment message sequence. same for final RRC state, as both terrestrial and NTN systems ultimately establish the UE RRC Connected state. While, system information is a NTN-specific protocol, as NTN adds SIB19 to provide satellite-related system information beyond MIB and SIB1. Timing between Msg2 and Msg3 are different, as NTN requires additional scheduling offsets to account for longer satellite propagation delays. Source of timing advance is also different, as NTN uses satellite-related timing information in addition to conventional network timing advance.
 2. Both labs end at `RRC_CONNECTED`. Does the state mean the same thing in both? State what it proves and what it does not prove in each case.
 
 Scoring: correct separation with justification, 3 points; correct explanation of `RRC_CONNECTED`, 2 points.
