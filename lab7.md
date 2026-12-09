@@ -266,6 +266,8 @@ ip -br addr show oaitun_ue1
 
 Record the UE IP address. Without this interface, Task 4 cannot be completed.
 
+<img width="659" height="34" alt="image" src="https://github.com/user-attachments/assets/fc4bf551-f306-4819-bbd6-3493eb8743c8" />
+UE IP address: 10.0.0.2/24
 ## 5. Submission Format
 
 For every item, submit the screenshot **and** a short explanation.
@@ -282,10 +284,10 @@ grep -nE 'gNB_ID|mcc =|mnc =|near_ric_ip_addr|sm_dir' ci-scripts/conf_files/gnb.
 Complete the table:
 
 ```text
-gNB_ID (hexadecimal) = ______
-MCC = ______    MNC = ______
-Near-RT RIC IP = ______
-SM library path = ______
+gNB_ID (hexadecimal) = 0xe00
+MCC = 1    MNC = 1
+Near-RT RIC IP = 127.0.0.1
+SM library path = /usr/local/lib/flexric/
 ```
 
 The gNB ID is hexadecimal, but the RIC and xApp print it in decimal. Convert it
@@ -296,11 +298,12 @@ printf '%d\n' 0xVALUE
 ```
 
 ```text
-gNB_ID in decimal = ______
+gNB_ID in decimal = 3584
 ```
+<img width="661" height="98" alt="image" src="https://github.com/user-attachments/assets/6113fe47-9366-43c4-9a02-b93dabc7192c" />
 
 Briefly answer: how do a hexadecimal gNB ID and a decimal RIC Node ID identify
-the same gNB?
+the same gNB? - they represent the same numerical value in different number systems.
 
 Scoring: completed table, 3 points; conversion command and output, 2 points;
 explanation, 3 points.
@@ -315,13 +318,14 @@ grep -naEi 'E2 NODE|E2 AGENT|E2.?SETUP' lab7-artifacts/gnb.log
 Find and record:
 
 ```text
-E2 Agent initialization: RIC address and port = ______
-Line showing E2 SETUP-REQUEST tx = line ______
-Line showing E2 SETUP RESPONSE rx = line ______
+E2 Agent initialization: RIC address and port = 127.0.0.1, 36421
+Line showing E2 SETUP-REQUEST tx = line 109
+Line showing E2 SETUP RESPONSE rx = line 111
 ```
+<img width="660" height="191" alt="image" src="https://github.com/user-attachments/assets/eb2eaca3-aaa8-4bb4-b363-70833e7a671d" />
 
 Submit one screenshot showing both the `tx` and the `rx` line. Briefly answer:
-from the gNB's point of view, what do `tx` and `rx` mean here?
+from the gNB's point of view, what do `tx` and `rx` mean here? - tx means transmit so gNB transmit message to Near-RT RIC and rx means receive so gNB receives message from Near-RT RIC
 
 Scoring: screenshot, 3 points; three fields, 2 points; explanation, 3 points.
 
@@ -335,27 +339,28 @@ grep -naEi 'E2[ _-]SETUP[ _-]REQUEST|Accepting RAN function' lab7-artifacts/ric.
 Record:
 
 ```text
-RIC E2 SETUP-REQUEST rx = line ______
-PLMN reported by the RIC = ______
-Node ID reported by the RIC = ______
-RAN type reported by the RIC = ______
-One accepted RAN Function = ______
+RIC E2 SETUP-REQUEST rx = line 16
+PLMN reported by the RIC = 001 / 01
+Node ID reported by the RIC = 3584
+RAN type reported by the RIC = ngran_gNB
+One accepted RAN Function = ORAN-E2SM-KPM
 ```
+<img width="659" height="142" alt="image" src="https://github.com/user-attachments/assets/0d0db0c1-3e4f-4d61-bd8b-65097c0711ab" />
 
 Complete this table:
 
 | E2 Setup event | Which log proves it | What it establishes |
 |---|---|---|
-| gNB transmits E2 Setup Request | | |
-| RIC receives E2 Setup Request | | |
-| RIC accepts advertised RAN Function(s) | | |
-| gNB receives E2 Setup Response | | |
+| gNB transmits E2 Setup Request | gNB log: E2 SETUP-REQUEST tx | gNB initiated E2 Setup by sending request to RIC |
+| RIC receives E2 Setup Request | RIC log: line 16 | RIC received request and identified gNB  |
+| RIC accepts advertised RAN Function(s) | RIC log: lines 17 - 24 | RIC accepted gNB advertised RAN functions |
+| gNB receives E2 Setup Response | gNB log: E2 SETUP-REQUEST rx | gNB received RIC response, completing E2 Setup |
 
 Briefly answer:
 
 1. Does the Node ID in the RIC log match the decimal value you computed in
-   Step 1? What does that match prove?
-2. Why is the gNB-side `tx` line alone not sufficient to prove that E2 Setup
+   Step 1? What does that match prove? - yes, the node ID is 3584 which matches the dexadecimal of 0xe00
+2. Why is the gNB-side `tx` line alone not sufficient to prove that E2 Setup - it only proves that the gNB has transmitted the setup request and not prove that RIC has received or accepted it
    completed?
 
 Scoring: screenshot, 2 points; five fields, 2 points; completed table, 2 points;
@@ -387,17 +392,18 @@ Highlight each one.
 Record:
 
 ```text
-Connected E2 nodes = ______
-nb_id reported by the xApp = ______
-Supported RAN Function IDs = ______
+Connected E2 nodes = 1
+nb_id reported by the xApp = 3584
+Supported RAN Function IDs = 2, 3, 142, 143, 144, 145, 146, 148
 ```
+<img width="674" height="384" alt="image" src="https://github.com/user-attachments/assets/532aede4-2980-4e82-880f-9f5b1fb84263" />
 
 Briefly answer below the screenshot:
 
 1. Does the xApp `nb_id` match the RIC Node ID from Task 1? Which three places
-   does this one configured value now appear in?
+   does this one configured value now appear in? - yes, the nb_id is 3584 which matches the hexadecimal of 0xe00, it appears in gNB configuration, RIC log and xApp configuration/log
 2. The xApp connects to the RIC, not to the gNB. Why? Name the interface at
-   each end.
+   each end. - the RIC acts as the intermediary between xApps and the gNB, managing RAN data subscriptions and control requests, the interface from xApp to Near-RT RIC is E42 and NEAR-RT RIC to gNB is E2
 
 Scoring: screenshot with four items, 12 points; two explanations, 3 points.
 
@@ -440,9 +446,10 @@ echo "$UE_IP"
 ```
 
 ```text
-External DN IP = ______
-UE IP = ______
+External DN IP = 192.168.70.135
+UE IP = 10.0.0.2
 ```
+<img width="657" height="140" alt="image" src="https://github.com/user-attachments/assets/27a44917-de7a-49aa-b8aa-9525d35a60ab" />
 
 > **Both variables exist only in the terminal that set them.** The `iperf3`
 > commands in Section 8.3 must run in that **same terminal** (Terminal E). If
@@ -506,16 +513,17 @@ Find lines equivalent to:
 Record:
 
 ```text
-RAN_FUNC_ID used = ______
-Which Service Model is that ID? = ______
+RAN_FUNC_ID used = 2
+Which Service Model is that ID? = ORAN-E2SM-KPM
 ```
+<img width="520" height="299" alt="image" src="https://github.com/user-attachments/assets/254fb908-833f-433d-b8e6-e22084c8ef93" />
 
 Submit one screenshot containing both lines. Seeing more than one
 request/response pair is normal: the example xApp subscribes to more than one
 report style.
 
 Briefly answer: in Task 1 the RIC accepted this RAN Function during E2 Setup.
-What does the subscription here add that E2 Setup did not already prove?
+What does the subscription here add that E2 Setup did not already prove? - the subscription proves that the xApp can actively request performance measurements through the RIC using the accepted RAN Function
 
 Scoring: screenshot, 4 points; two fields, 2 points; explanation, 4 points.
 
@@ -524,11 +532,12 @@ Scoring: screenshot, 4 points; two fields, 2 points; explanation, 4 points.
 Find one **UE-level** report containing:
 
 ```text
-KPM ind_msg ...
-UE ID type = ...
-DRB.UEThpDl = ...
-DRB.UEThpUl = ...
+KPM ind_msg latency = 179678261161545 (us)
+UE ID type = gNB
+DRB.UEThpDl = 0.00 [kbps]
+DRB.UEThpUl = 0.00 [kbps]
 ```
+<img width="319" height="125" alt="image" src="https://github.com/user-attachments/assets/7607c41e-6899-4110-b5b8-58d4d6ae627f" />
 
 The xApp also prints long reports beginning with `CARR.PDSCHMCSDist[...]`.
 Those are cell-level MCS-distribution reports. They are valid KPM data, but do
@@ -538,8 +547,8 @@ Submit one screenshot showing `KPM ind_msg` and at least two KPI values.
 Briefly answer:
 
 1. What does the arrival of a KPM Indication prove that a Subscription
-   Response alone does not?
-2. Which two KPI values did you pick, and what does each measure?
+   Response alone does not? - a KPM Indication proves that the gNB is actually generating and sending performance measurement data to the xApp through the RIC
+2. Which two KPI values did you pick, and what does each measure? - the DRB.UEThpDl which measures the rate of downlink user-data delivery from the gNB to the UE and the DRB.UEThpUl which measures the rate of uplink user-data delivery from the UE to the gNB
 
 Scoring: screenshot, 4 points; two explanations, 6 points.
 
@@ -554,9 +563,11 @@ Select one representative UE-level report per condition and complete:
 
 | Condition | `DRB.UEThpDl` | `DRB.UEThpUl` | `RRU.PrbTotDl` | `RRU.PrbTotUl` | Report number |
 |---|---:|---:|---:|---:|---:|
-| Idle | | | | | |
+| Idle | 0 kbps | 0 kbps | 0% | 0% | 2 |
 | DL (`-R`) | | | | | |
 | UL (no `-R`) | | | | | |
+
+<img width="670" height="377" alt="image" src="https://github.com/user-attachments/assets/d35cdf99-cb39-4b0a-92d3-0de57eba3bb7" />
 
 Scoring: completed table with three conditions, 7 points; report numbers
 identified, 3 points.
