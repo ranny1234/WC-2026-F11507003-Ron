@@ -564,8 +564,8 @@ Select one representative UE-level report per condition and complete:
 | Condition | `DRB.UEThpDl` | `DRB.UEThpUl` | `RRU.PrbTotDl` | `RRU.PrbTotUl` | Report number |
 |---|---:|---:|---:|---:|---:|
 | Idle | 0 kbps | 0 kbps | 0% | 0% | 2 |
-| DL (`-R`) | | | | | |
-| UL (no `-R`) | | | | | |
+| DL (`-R`) | 19009.17 | 237.82 | 73 | 13 | 17 |
+| UL (no `-R`) | 200.41 | 18381.34 | 1 | 93 | 57 |
 
 <img width="670" height="377" alt="image" src="https://github.com/user-attachments/assets/d35cdf99-cb39-4b0a-92d3-0de57eba3bb7" />
 
@@ -576,17 +576,21 @@ identified, 3 points.
 
 Submit one screenshot of a UE-level KPM report taken during the DL run, plus
 the matching iperf3 summary. Briefly explain which values show that the
-direction is downlink.
+direction is downlink. - it is shown by the much higher downlink utilisation as compared to uplink
+
+<img width="667" height="376" alt="image" src="https://github.com/user-attachments/assets/a08f780e-dfcb-4964-9768-a2ef7fc7212b" />
 
 ### Step 3: Uplink evidence — 6 points
 
 Submit one screenshot of a UE-level KPM report taken during the UL run, plus
 the matching iperf3 summary. Briefly explain which values show that the
-direction is uplink.
+direction is uplink. - it is shown by the much higher uplink utilisation as compared to downlink
+
+<img width="669" height="376" alt="image" src="https://github.com/user-attachments/assets/b6317be1-705e-4dde-92f5-6c58ac904710" />
 
 ### Step 4: Comparison — 3 points
 
-Compare the three rows. State which KPI changed most clearly in each direction.
+Compare the three rows. State which KPI changed most clearly in each direction. - throughput and PRB utilization show the clearest changes in the direction of traffic
 
 Two results are expected and are not errors:
 
@@ -624,16 +628,18 @@ You may draw by hand or use Mermaid, draw.io, or another tool.
 Scoring: correct order, 3 points; correct directions and endpoints, 2 points;
 evidence labelled on every message, 2 points.
 
+<img width="1636" height="2412" alt="mermaid-diagram" src="https://github.com/user-attachments/assets/fa81b6c1-19de-4331-9fe7-d6495f3bbfea" />
+
 ### Step 2: Separate capability, data and control — 5 points
 
 Complete this table. Every row needs a specific log line as evidence.
 
 | Claim | True in this lab? | Your evidence |
 |---|---|---|
-| The gNB supports the KPM Service Model | | |
-| The RIC knows this gNB exists | | |
-| An xApp receives KPM measurements from this gNB | | |
-| An xApp changed the gNB scheduler | | |
+| The gNB supports the KPM Service Model | yes | ric.log, line 17: RIC accepts RAN Function ID 2 |
+| The RIC knows this gNB exists | yes | ric.log, line 16: E2 Setup Request received from Node ID 3584 |
+| An xApp receives KPM measurements from this gNB | yes | xapp-kpm.log, line 206: KPM Indication Report 17 received, with throughput and PRB measurements in lines 212–215 |
+| An xApp changed the gNB scheduler | no | no RIC Control Request observed in the provided logs. The xApp performed KPM monitoring |
 
 ### Step 3: The message that never appeared — 3 points
 
@@ -643,7 +649,7 @@ to show that it did not occur in your run.
 
 Briefly answer: which log line proves that KPM data reached the xApp, and which
 **absent** event proves that no RAN control took place? Explain why the absence
-of that event is legitimate evidence in this lab.
+of that event is legitimate evidence in this lab. - Line 206 of xapp-kpm.log shows KPM Indication Report 17 received by the xApp, and the absent event is the RIC Control Request where the logs show E2 Setup, subscription and KPM Indications, but no RIC Control Request in the evidence provided. The KPM xApp is designed to collect performance measurements, not modify the gNB scheduler
 
 ## 12. Total
 
